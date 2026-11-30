@@ -56,3 +56,5 @@ It must pass with no errors.
 - Most ParaBank pages (accounts, transfer, bill pay, loans) need a
   logged-in user. Only the home page and the register page do not.
 - Every test needs at least one tag, such as @smoke or @regression.
+- There is no login fixture yet (it comes in Phase 4). Do not assume
+  fixtures, helpers or files exist; check the project first.
