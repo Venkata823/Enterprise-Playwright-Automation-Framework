@@ -1,125 +1,187 @@
-// playwright.config.ts is the main settings file for the test runner.
-// Every "npx playwright test" run reads this file first.
-// Note: this is still the starter config. Phase 2 replaces it with
-// ParaBank settings (base URL, environments, timeouts, reporters).
+/**
+ * ============================================================================
+ * playwright.config.ts  -  Main settings file for the test runner
+ * ============================================================================
+ *
+ * PURPOSE
+ * -------
+ * Every "npx playwright test" run reads this file first. It decides:
+ *   - where the tests are
+ *   - which application address to test (from config/env.ts)
+ *   - timeouts, retries, and how many tests run at the same time
+ *   - which reports to create and what evidence to keep on failure
+ *   - which browsers to use (projects)
+ *
+ * The same file works on your laptop and in the CI pipeline. Settings that
+ * must differ between the two use the isCI value below.
+ *
+ * HOW TO USE
+ * ----------
+ *   npx playwright test                    all tests, all projects
+ *   npx playwright test --project=api      only the API project
+ *   npx playwright test --list             list tests without running them
+ *   npm run test:stage                     run against .env.stage
+ *
+ * TIME VALUES
+ * -----------
+ * All times are in milliseconds. 30_000 = 30,000 ms = 30 seconds.
+ * The "_" is only a separator to make the number easier to read.
+ * ============================================================================
+ */
 
-// defineConfig gives type checking and auto-complete for the settings.
-// devices is a built-in list of ready browser and phone settings.
+// ---------------------------------------------------------------------------
+// IMPORTS
+// ---------------------------------------------------------------------------
+
+// defineConfig: wraps the settings and gives auto-complete and type checks,
+//   so a wrong setting name shows a red underline in the editor.
+// devices: a built-in list of ready browser settings (window size, browser
+//   type), such as 'Desktop Chrome'.
 import { defineConfig, devices } from '@playwright/test';
 
-// Node.js "process" object. process.env holds environment variables.
-// The CI variable is set to "true" automatically on GitHub Actions.
-import process from 'process';
+// env: our own settings from config/env.ts (env.baseUrl, env.apiBaseUrl).
+// Importing it runs config/env.ts once: it reads TEST_ENV, loads the matching
+// .env file, checks the values, and stops with a clear error if one is missing.
+// No ".ts" at the end of the path; TypeScript finds the file by itself.
+import { env } from './config/env';
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- * (Switched on in Phase 2, when we add the env files.)
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+// ---------------------------------------------------------------------------
+// HELPER VALUES
+// ---------------------------------------------------------------------------
 
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
+// GitHub Actions sets the environment variable CI to "true" on its machines.
+// On your laptop it is not set.
+// "!!" turns any value into true or false, so isCI is true only on CI.
+const isCI = !!process.env.CI;
+
+// File patterns for tests that need no browser.
+// "**" means "any folders", so this matches any file inside tests/api/ or
+// tests/db/. Browser projects use this list to skip those tests.
+const nonUiTests = ['**/tests/api/**', '**/tests/db/**'];
+
+// ---------------------------------------------------------------------------
+// SETTINGS
+// ---------------------------------------------------------------------------
+
+// "export default" makes this the main thing the file gives out.
+// Playwright reads it automatically.
 export default defineConfig({
-  /* Folder where Playwright looks for test files (*.spec.ts). */
+  // Folder where Playwright looks for test files (names ending in .spec.ts).
   testDir: './tests',
 
-  /* Run all tests in parallel, even tests inside the same file.
-     This needs every test to be independent of the others. */
+  // ---------- Timeouts ----------
+  // Separate timeouts make errors precise: the message says whether a whole
+  // test, a check, a click, or a page load was too slow.
+
+  // Longest time for one whole test. Over this, the test fails.
+  timeout: 30_000,
+
+  // How long an assertion keeps retrying before it fails.
+  // Example: expect(button).toBeVisible() checks again and again for up to
+  // 5 seconds, which handles pages that take a moment to update.
+  expect: { timeout: 5_000 },
+
+  // ---------- Speed and stability ----------
+
+  // Run all tests at the same time, even tests inside the same file.
+  // Faster, but every test must be independent: no test may rely on
+  // another test running first.
   fullyParallel: true,
 
-  /* On CI, fail the run if someone left test.only in the code.
-     "!!" turns the value into true or false. Locally it is allowed. */
-  forbidOnly: !!process.env.CI,
+  // test.only runs one test and skips all others. Useful while debugging,
+  // dangerous if committed by mistake. On CI, the run fails if one is found.
+  forbidOnly: isCI,
 
-  /* How many times to re-run a failed test: 2 on CI, 0 on your machine.
-     A test that passes only on retry is reported as "flaky". */
-  retries: process.env.CI ? 2 : 0,
+  // Re-run a failed test automatically.
+  // CI: 2 retries, to absorb rare network problems. A test that passes only
+  //     on retry is marked "flaky" in the report, so it is still visible.
+  // Laptop: 0 retries, so you see a failure at once.
+  // (condition ? a : b means "if condition, use a, otherwise b".)
+  retries: isCI ? 2 : 0,
 
-  /* How many tests run at the same time. 1 on CI for stable results;
-     undefined locally means "use half of the CPU cores". */
-  workers: process.env.CI ? 1 : undefined,
+  // How many tests run at the same time (each runner is a "worker").
+  // CI: 2, because GitHub machines have 2 CPU cores.
+  // Laptop: undefined, so Playwright chooses based on your computer.
+  workers: isCI ? 2 : undefined,
 
-  /* Which report to create. 'html' writes the playwright-report folder.
-     Open it with: npm run report */
-  reporter: 'html',
+  // ---------- Reports ----------
+  // A list of reporters. Each reporter is a small list: [name, options].
+  //   list    prints each test and its result in the terminal (laptop)
+  //   github  shows failures as notes on the GitHub run page (CI)
+  //   html    builds the playwright-report/ folder (both).
+  //           Open it with: npm run report
+  //   open: 'never'  do not open the browser by itself after the run
+  reporter: isCI
+    ? [['github'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'never' }]],
 
-  /* Settings shared by ALL projects below.
-     See https://playwright.dev/docs/api/class-testoptions. */
+  // ---------- Settings shared by all projects ----------
+  // Everything in "use" applies to every project below, unless a project
+  // sets its own value.
   use: {
-    /* Base URL lets tests write page.goto('/login') instead of a full URL.
-       Set to ParaBank in Phase 2. */
-    // baseURL: 'http://localhost:3000',
+    // Start address of the application, from the env file.
+    // Tests write page.goto('index.htm') and Playwright adds this in front.
+    // Switching environment changes only this value; tests stay the same.
+    baseURL: env.baseUrl,
 
-    /* Record a trace (screenshots, DOM, network) only when a failed test
-       is retried. Open traces in the Trace Viewer to debug CI failures. */
+    // The HTML attribute that page.getByTestId('x') looks for.
+    // Developers add data-testid="x" to an element to give tests a stable
+    // handle that does not change when the design changes.
+    testIdAttribute: 'data-testid',
+
+    // Longest time for one action, such as a click or typing into a field.
+    actionTimeout: 10_000,
+
+    // Longest time for a page to load.
+    navigationTimeout: 30_000,
+
+    // Evidence for debugging. Files go to test-results/ and are linked from
+    // the HTML report. Kept only when useful, so passing runs stay fast.
+
+    // Trace: a full recording (screenshot of every step, page structure,
+    // network calls). Recorded only when a failed test is retried.
+    // Open it from the HTML report or with: npx playwright show-trace <file>
     trace: 'on-first-retry',
 
-    /* Ask the browser to open maximized. Note: this has an effect only in
-       headed mode and only when viewport is null. The 'chromium' project
-       below uses devices['Desktop Chrome'], which sets its own viewport,
-       so the window size still comes from there. Fixed in Phase 2. */
-    launchOptions: { args: ['--start-maximized'] },
-    //viewport: null,
+    // Picture of the page at the moment a test fails.
+    screenshot: 'only-on-failure',
 
-    /* A fixed window size in pixels (switched off for now). */
-    /*viewport: {
-        width: 3840,
-        height: 2160,
-    },*/
+    // Video of the test. Recorded, but kept only if the test failed.
+    video: 'retain-on-failure',
   },
 
-  /* Projects: each project runs the same tests with different settings,
-     usually one project per browser. */
+  // ---------- Projects ----------
+  // A project is one set of settings. Playwright runs the matching tests once
+  // per project. Select one with: npx playwright test --project=<name>
   projects: [
     {
-      /* Name shown in reports and used with: --project=chromium */
+      // Google Chrome and Microsoft Edge use this browser engine.
       name: 'chromium',
-      /* Copy all ready-made settings for desktop Chrome
-         ("..." spreads the values into this object). */
+      // Skip API and database tests; they need no browser.
+      testIgnore: nonUiTests,
+      // "..." (spread) copies all the ready Desktop Chrome settings here.
       use: { ...devices['Desktop Chrome'] },
     },
-
-    /* Firefox and Safari (WebKit) projects, switched off for now. */
-    /*{
+    {
+      // Mozilla Firefox.
       name: 'firefox',
+      testIgnore: nonUiTests,
       use: { ...devices['Desktop Firefox'] },
     },
-
     {
+      // WebKit is the engine inside Safari, so it covers Mac and iPhone users.
       name: 'webkit',
+      testIgnore: nonUiTests,
       use: { ...devices['Desktop Safari'] },
-    },*/
-
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
+    },
+    {
+      // API tests: no browser is opened, so they are fast.
+      name: 'api',
+      // Run only test files inside tests/api/.
+      testMatch: '**/tests/api/**/*.spec.ts',
+      // Override the shared baseURL with the API address, so API tests write
+      // request.get('customers/12212/accounts').
+      use: { baseURL: env.apiBaseUrl },
+    },
   ],
-
-  /* Start a local app server before the tests. Not needed for us,
-     because ParaBank is already hosted on the internet. */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
 });
