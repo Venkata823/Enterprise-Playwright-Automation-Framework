@@ -133,30 +133,57 @@ git clone https://github.com/Venkata823/Enterprise-Playwright-Automation-Framewo
 cd Enterprise-Playwright-Automation-Framework
 ```
 
-**Step 4. Install packages and browsers**
+**Step 4. Run the setup command**
 
 ```bash
-npm install
-npx playwright install
+npm run setup
 ```
 
-`npm install` reads `package.json` and downloads the packages into
-`node_modules/`. It also runs the `prepare` script, which connects Git to
-the `.husky` folder. `npx playwright install` downloads the browsers that
-Playwright controls.
+This one command (file `scripts/setup.mjs`) does five things in order:
 
-**Step 5. Open in VS Code and install the recommended extensions**
+| Step | What it does                                                                              | Why                                                                                           |
+| ---- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1    | Checks the Node.js version (20 or newer)                                                  | Old versions cause strange errors                                                             |
+| 2    | `npm ci`: installs the exact package versions from `package-lock.json`                    | Every machine gets the same versions. It also runs the `prepare` script, which turns on Husky |
+| 3    | `npx playwright install`: downloads the browsers                                          | Browsers are not in Git; each machine downloads its own                                       |
+| 4    | Creates `.env.qa` and `.env.stage` from `.env.example` if missing, and lists empty values | Env files are not in Git, because they hold secrets                                           |
+| 5    | `npm run verify`                                                                          | Proves the setup works                                                                        |
+
+It is safe to run again. Existing env files are never overwritten.
+
+**Step 5. Fill in the empty values**
+
+Open `.env.qa` and `.env.stage` and fill in the values the setup listed,
+for example `TEST_USERNAME` and `TEST_PASSWORD` (ParaBank demo: `john` / `demo`).
+
+**Step 6. Open in VS Code and install the recommended extensions**
 
 Open the folder in VS Code. It offers three extensions: Playwright Test,
 ESLint, and Prettier. Accept them.
 
-**Step 6. Check that everything works**
+**Step 7. Run the smoke tests**
 
 ```bash
-npm run verify
+npm run test:smoke
 ```
 
-It should end with "All matched files use Prettier code style!" and no errors.
+All tests should pass.
+
+**Working on two machines**
+
+| When                     | Do                                                |
+| ------------------------ | ------------------------------------------------- |
+| Before leaving a machine | `git status` (nothing to commit), then `git push` |
+| On the other machine     | `git pull`, then `npm run setup`                  |
+
+Only committed and pushed work travels between machines. Env files and
+`node_modules/` never do; `npm run setup` re-creates them.
+
+**Why it cannot be fully automatic**
+
+Git never runs code during a clone; that is a security rule. So one command
+after cloning is the closest possible. A Dev Container (Phase 8) can make it
+fully automatic, but needs Docker.
 
 ## 5. How Phase 1 was built, step by step
 

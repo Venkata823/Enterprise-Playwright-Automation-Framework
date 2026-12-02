@@ -610,6 +610,26 @@ You write Playwright tests for this framework. Rules:
 | Why              | New team members learn the framework without asking.  |
 | Enterprise value | Faster onboarding and written standards (governance). |
 
+### `scripts/`
+
+|                  |                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| Holds            | Helper scripts for people working on the framework, not tests.                       |
+| Current file     | `setup.mjs`: one-command setup of a new machine, run with `npm run setup`.           |
+| Why              | A new machine needs packages, browsers, env files, and checks. One command does all. |
+| Enterprise value | Same setup on every machine, faster onboarding, no "works on my machine" problems.   |
+
+Example: you clone the project on a new laptop.
+
+1. Run `npm run setup`.
+2. It installs the exact package versions (`npm ci`) and the browsers.
+3. It creates `.env.qa` and `.env.stage` and lists the empty values.
+4. You fill in the user name and password.
+5. `npm run test:smoke` passes.
+
+The files are plain JavaScript (`.mjs`), because they must run before
+TypeScript is installed. ESLint skips this folder.
+
 ### `.github/workflows/`
 
 |                  |                                                                             |
@@ -681,6 +701,7 @@ These are not written by you and are not pushed to GitHub (except `.git` itself,
 | `.gitattributes`       | Line-ending rule                                          |
 | `.env.example`         | List of environment settings, with no secrets             |
 | `README.md`            | Setup steps, commands, and team rules                     |
+| `AGENTS.md`            | Rules for AI coding tools                                 |
 
 ## Common doubts
 
@@ -697,6 +718,7 @@ These are not written by you and are not pushed to GitHub (except `.git` itself,
 | Where do assertions go?              | Only in `tests/`.                                                                                                  |
 | Where do URLs and passwords go?      | In env files, read through `config/`. Never in code.                                                               |
 | Where does login setup go?           | In `fixtures/`, so tests start already logged in.                                                                  |
+| `scripts/` or `utils/`?              | `scripts/` is for people (setting up a machine). `utils/` is helper code used by tests.                            |
 
 ## Rules that keep the structure clean
 

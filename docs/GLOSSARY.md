@@ -85,6 +85,7 @@ How they work together: you run `git commit` → the Git hook `pre-commit` start
 | Environment variable | A named value given to a program from outside, such as `BASE_URL`.                              | `process.env`, env files                |
 | Env file             | A text file of environment variables, such as `.env.qa`. Holds secrets, so it is not committed. | `.env.example` shows the keys           |
 | ESLint               | The lint tool used here. It applies the rules in `eslint.config.mjs`.                           | `eslint.config.mjs`, `npm run lint`     |
+| engines              | A `package.json` field that states which Node.js versions the project supports.                 | `package.json`                          |
 | ESM                  | ES Modules: the modern `import` / `export` module system.                                       | `eslint.config.mjs` (the `.mjs` ending) |
 | expect               | The Playwright function used to write assertions.                                               | `tests/`                                |
 
@@ -162,14 +163,15 @@ How they work together: you run `git commit` → the Git hook `pre-commit` start
 
 ## N
 
-| Term         | Meaning                                                                              | Where                        |
-| ------------ | ------------------------------------------------------------------------------------ | ---------------------------- |
-| Node.js      | The program that runs JavaScript and TypeScript tools outside a browser.             | Your computer, CI            |
-| node_modules | The folder where npm puts all installed packages. Never committed.                   | `node_modules/`              |
-| npm          | The package manager for Node.js. It installs packages and runs scripts.              | `npm install`, `npm run ...` |
-| npm ci       | A clean install that uses the lock file exactly. Used in pipelines.                  | Workflow file                |
-| npm script   | A short command name defined in `package.json`, run with `npm run <name>`.           | `package.json` (`scripts`)   |
-| npx          | A command that runs a tool from an installed package, such as `npx playwright test`. | Terminal                     |
+| Term          | Meaning                                                                              | Where                        |
+| ------------- | ------------------------------------------------------------------------------------ | ---------------------------- |
+| Node.js       | The program that runs JavaScript and TypeScript tools outside a browser.             | Your computer, CI            |
+| node_modules  | The folder where npm puts all installed packages. Never committed.                   | `node_modules/`              |
+| npm           | The package manager for Node.js. It installs packages and runs scripts.              | `npm install`, `npm run ...` |
+| npm ci        | A clean install that uses the lock file exactly. Used in pipelines.                  | Workflow file                |
+| npm run setup | The one-command setup of a new machine: packages, browsers, env files, checks.       | `scripts/setup.mjs`          |
+| npm script    | A short command name defined in `package.json`, run with `npm run <name>`.           | `package.json` (`scripts`)   |
+| npx           | A command that runs a tool from an installed package, such as `npx playwright test`. | Terminal                     |
 
 ## O
 
@@ -216,17 +218,18 @@ How they work together: you run `git commit` → the Git hook `pre-commit` start
 
 ## S
 
-| Term          | Meaning                                                                  | Where                              |
-| ------------- | ------------------------------------------------------------------------ | ---------------------------------- |
-| Schema        | A description of the expected shape of data. See JSON Schema.            | `api/schemas/`                     |
-| Secret        | A private value such as a password or token. Never stored in code.       | Env files, GitHub secrets          |
-| Sharding      | Splitting the tests across several machines to finish faster.            | Phase 8                            |
-| Smoke test    | A small, fast set of tests that checks the most important features work. | Tag `@smoke`, `npm run test:smoke` |
-| Spec file     | A test file. Its name ends in `.spec.ts`.                                | `tests/`                           |
-| Staged files  | Files marked with `git add` to be included in the next commit.           | Git, `lint-staged`                 |
-| Step (CI)     | One command or action inside a pipeline job.                             | Workflow file (`steps`)            |
-| Storage state | A saved login session (cookies and tokens) that tests can reuse.         | `playwright/.auth/`, Phase 4       |
-| Strict mode   | TypeScript's strongest checking, turned on with `"strict": true`.        | `tsconfig.json`                    |
+| Term          | Meaning                                                                             | Where                              |
+| ------------- | ----------------------------------------------------------------------------------- | ---------------------------------- |
+| Schema        | A description of the expected shape of data. See JSON Schema.                       | `api/schemas/`                     |
+| Secret        | A private value such as a password or token. Never stored in code.                  | Env files, GitHub secrets          |
+| Sharding      | Splitting the tests across several machines to finish faster.                       | Phase 8                            |
+| Smoke test    | A small, fast set of tests that checks the most important features work.            | Tag `@smoke`, `npm run test:smoke` |
+| Setup script  | A script that prepares a machine to work on the project. Here: `scripts/setup.mjs`. | `scripts/`                         |
+| Spec file     | A test file. Its name ends in `.spec.ts`.                                           | `tests/`                           |
+| Staged files  | Files marked with `git add` to be included in the next commit.                      | Git, `lint-staged`                 |
+| Step (CI)     | One command or action inside a pipeline job.                                        | Workflow file (`steps`)            |
+| Storage state | A saved login session (cookies and tokens) that tests can reuse.                    | `playwright/.auth/`, Phase 4       |
+| Strict mode   | TypeScript's strongest checking, turned on with `"strict": true`.                   | `tsconfig.json`                    |
 
 ## T
 

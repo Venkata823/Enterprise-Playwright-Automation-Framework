@@ -27,6 +27,7 @@ export default tseslint.config(
       'custom-report', // generated custom reports
       'reports', // generated reports
       'Typescript', // old practice folder, not part of the framework
+      'scripts', // plain Node.js helper scripts such as setup.mjs (not TypeScript)
       'eslint.config.mjs', // this file itself (plain JavaScript, not in tsconfig)
     ],
   },

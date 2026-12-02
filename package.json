@@ -3,9 +3,17 @@
   "version": "1.0.0",
   "description": "Enterprise Playwright + TypeScript test framework for the ParaBank banking demo app",
   "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
+    "test:api": "playwright test --project=api",
+    "test:chromium": "playwright test --project=chromium",
+    "test:qa": "cross-env TEST_ENV=qa playwright test",
+    "test:stage": "cross-env TEST_ENV=stage playwright test",
     "test:headed": "playwright test --headed",
     "test:ui-mode": "playwright test --ui",
     "report": "playwright show-report",
@@ -36,6 +44,7 @@
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "@types/node": "^26.6.6",
+    "cross-env": "^10.1.0",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-playwright": "^2.12.2",
