@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "description": "Enterprise Playwright + TypeScript test framework for the ParaBank banking demo app",
   "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
     "test:api": "playwright test --project=api",

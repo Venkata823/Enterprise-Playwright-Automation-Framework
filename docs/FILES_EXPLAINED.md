@@ -14,9 +14,11 @@ The identity card of the project: its name, its commands, and its packages.
   "version": "1.0.0", // project version
   "description": "...", // one-line summary
   "type": "commonjs", // how Node.js loads .js files in this project
+  "engines": { "node": ">=20" }, // lowest Node.js version this project supports
 
   "scripts": {
     // short commands, run with: npm run <name>
+    "setup": "node scripts/setup.mjs", // one-command setup of a new machine (see below)
     "test": "playwright test", // run all tests
     "test:smoke": "playwright test --grep @smoke", // run only tests tagged @smoke
     "test:headed": "playwright test --headed", // run with the browser window visible
@@ -192,6 +194,26 @@ jobs: # WHAT the pipeline does
           retention-days: 30 # keep it for 30 days
 ```
 
+## scripts/setup.mjs
+
+The one-command setup for a new machine. Run it with `npm run setup`.
+It has full comments inside; this is the summary.
+
+| Step | Command or action                                            | Purpose                                                              |
+| ---- | ------------------------------------------------------------ | -------------------------------------------------------------------- |
+| 1    | Check Node.js is 20 or newer                                 | Stop early with a clear message                                      |
+| 2    | `npm ci`                                                     | Exact package versions from `package-lock.json`; also turns on Husky |
+| 3    | `npx playwright install`                                     | Browsers that match the Playwright version                           |
+| 4    | Copy `.env.example` to `.env.qa` and `.env.stage` if missing | Env files are not in Git. Lists empty values to fill in              |
+| 5    | `npm run verify`                                             | Typecheck, lint, format check                                        |
+
+Why `.mjs` and not `.ts`: it must run before any package (including
+TypeScript) is installed, so it uses plain JavaScript and only Node.js
+built-in modules. For the same reason ESLint skips the `scripts/` folder.
+
+Why `npm ci` and not `npm install`: `npm ci` installs exactly what the lock
+file says and never changes it, so every machine gets the same versions.
+
 ## .gitkeep files
 
 Git does not track empty folders. An empty file named `.gitkeep` inside a
@@ -209,3 +231,4 @@ has real files.
 | `.prettierignore`      | What Prettier must not format         |
 | `.gitattributes`       | Line-ending rule for Git              |
 | `.env.example`         | List of environment settings          |
+| `scripts/setup.mjs`    | One-command setup of a new machine    |
