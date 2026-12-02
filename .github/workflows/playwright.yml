@@ -6,12 +6,13 @@ name: Playwright Tests
 
 # WHEN the pipeline starts.
 on:
-  # On every push to main (or master).
+  # On every push to feature branch.
   push:
-    branches: [main, master]
+    branches: ['feature/**']
   # On every pull request that targets main (or master).
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
 
 # WHAT the pipeline does. Jobs run on separate machines.
 jobs:
@@ -71,6 +72,15 @@ jobs:
       # uses 2 retries and 1 worker here.
       - name: Run Playwright tests
         run: npx playwright test
+        # Settings for config/env.ts. On CI there is no .env file,
+        # so the values come from here.
+        env:
+          # Public addresses: safe to write in the file.
+          BASE_URL: ${{ vars.BASE_URL }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          # Login: read from GitHub Secrets, masked as *** in the logs.
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
       # Save the HTML report so it can be downloaded from the run page.
       - uses: actions/upload-artifact@v4
         # Upload even when tests failed, but not when the run was cancelled.
