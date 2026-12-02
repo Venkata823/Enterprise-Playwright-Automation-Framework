@@ -17,7 +17,7 @@ type Account = { id: number };
 type Customer = { id: number };
 
 test.describe('Accounts Overview', () => {
-  test('shows the same accounts as the API', async ({ page, request }) => {
+  test('shows the same accounts as the API', { tag: '@smoke' }, async ({ page, request }) => {
     //---------- 1. API: find the customer id from the login ----------
     // Full URL, because this test runs in a browser project whose
     // baseURL is the web address, not the API address.
