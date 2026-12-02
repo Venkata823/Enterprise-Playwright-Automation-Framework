@@ -121,4 +121,6 @@ export const env = {
   name: envName,
   baseUrl: withTrailingSlash(required('BASE_URL')),
   apiBaseUrl: withTrailingSlash(required('API_BASE_URL')),
+  username: required('TEST_USERNAME'),
+  password: required('TEST_PASSWORD'),
 } as const;
