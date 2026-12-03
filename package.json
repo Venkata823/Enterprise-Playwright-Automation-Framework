@@ -14,6 +14,7 @@
     "test:chromium": "playwright test --project=chromium",
     "test:qa": "cross-env TEST_ENV=qa playwright test",
     "test:stage": "cross-env TEST_ENV=stage playwright test",
+    "test:examples": "cross-env RUN_EXAMPLES=true playwright test tests/examples",
     "test:headed": "playwright test --headed",
     "test:ui-mode": "playwright test --ui",
     "report": "playwright show-report",

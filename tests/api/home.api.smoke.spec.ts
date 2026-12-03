@@ -3,7 +3,11 @@ import { test, expect } from '@playwright/test';
 test.describe('REST API', () => {
   test(
     'answers a request for customer accounts',
-    { tag: ['@smoke', '@api'] },
+    {
+      tag: ['@smoke', '@api'],
+      // Custom annotation: links this test to its requirement (traceability).
+      annotation: { type: 'story', description: 'PB-102: API returns customer accounts' },
+    },
     async ({ request }) => {
       // "request" is Playwright's API client (no browser).
       // The "api" project's baseURL is added in front, so this calls

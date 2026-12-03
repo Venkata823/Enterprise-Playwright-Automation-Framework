@@ -115,6 +115,12 @@ export default defineConfig({
     ? [['github'], ['html', { open: 'never' }]]
     : [['list'], ['html', { open: 'never' }]],
 
+  // ---------- Example tests ----------
+  // Learning/demo tests are tagged @example. They are left out of normal runs
+  // (and CI), so the report shows only real checks.
+  // Run them with: npm run test:examples
+  grepInvert: process.env.RUN_EXAMPLES ? undefined : /@example/,
+
   // ---------- Settings shared by all projects ----------
   // Everything in "use" applies to every project below, unless a project
   // sets its own value.
