@@ -147,6 +147,12 @@ export default defineConfig({
     // Trace: a full recording (screenshot of every step, page structure,
     // network calls). Recorded only when a failed test is retried.
     // Open it from the HTML report or with: npx playwright show-trace <file>
+    //Available options to record a trace:
+    //'on-first-retry' - Record a trace only when retrying a test for the first time.
+    //on-all-retries' - Record traces for all test retries.
+    //'off' - Do not record a trace.
+    //'on' - Record a trace for each test. (not recommended as it's performance heavy)
+    //'retain-on-failure' - Record a trace for each test, but remove it from successful test runs.
     trace: 'on-first-retry',
 
     // Picture of the page at the moment a test fails.
